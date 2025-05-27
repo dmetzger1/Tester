@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Client-Side Golf Scoring App</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 <body>
     <div id="notificationArea">
@@ -134,6 +135,16 @@
         </div>
         <div>
             <button id="downloadTemplateButton">Download Blank Setup Template (.json)</button>
+        </div>
+        <div>
+            <button id="downloadExcelTemplateButton">Download Excel Setup Template (.xlsx)</button>
+        </div>
+        <div>
+            <label for="importExcelFile">Import Excel File (.xlsx):</label> <!-- Changed label -->
+            <input type="file" id="importExcelFile" accept=".xlsx, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"> <!-- Changed ID -->
+        </div>
+        <div>
+            <button id="exportRoundExcelButton">Export Round to Excel (.xlsx)</button>
         </div>
     </div>
 

@@ -31,8 +31,10 @@ This web application provides a client-side solution for scoring a specific team
 *   **Data Persistence:**
     *   **localStorage:** Automatically saves the current round's state (setup data, scores, current hole) to the browser's local storage. This can allow for session resumption if the tab is accidentally closed. *Disclaimer: This storage is for convenience, can be unreliable, and may be lost if browser data is cleared or due to browser storage limits.*
     *   **Export/Import (JSON):** Allows users to reliably save their entire round progress to a `.json` file and import it later to resume or share. This is the recommended method for long-term storage.
-*   **Setup Template:**
+    *   **Setup Template (JSON):**
     *   Users can download a blank `golf_setup_template.json` file to prepare player and course information offline, which can then be imported to start a new round.
+    *   **Excel Template Support:** Download a blank setup template in Excel (`.xlsx`) format for offline preparation. Import this template to pre-fill setup information.
+    *   **Excel Full Round Export/Import:** Export the complete current round data (setup, all gross scores, current state) to an Excel (`.xlsx`) file. Import previously exported Excel files to resume or review rounds.
 
 ## How to Use
 
@@ -44,7 +46,7 @@ This web application provides a client-side solution for scoring a specific team
 4.  **Stroke Index:** Input the Stroke Index for each of the 18 holes. These values must be unique numbers from 1 to 18.
 5.  Click the **"Confirm Setup & Calculate Handicaps"** button. Player course handicaps will be calculated and displayed, and the scoring interface will appear.
 
-### Starting a New Round (Using Setup Template)
+### Starting a New Round (Using JSON Setup Template)
 
 1.  In the "Data Management" section, click **"Download Blank Setup Template (.json)"**. This will save `golf_setup_template.json` to your computer.
 2.  Open `golf_setup_template.json` in a text editor.
@@ -71,26 +73,39 @@ This web application provides a client-side solution for scoring a specific team
 5.  Click the **"Confirm Edits for Hole X"** button.
 6.  All scores, points, and leaderboard totals will be recalculated based on the change. The application will return to the current hole for new score entry (or the end-of-round state).
 
+### Starting a New Round (Using Excel Setup Template)
+
+1.  In the "Data Management" section, click **"Download Excel Setup Template (.xlsx)"**. This will save `golf_setup_template.xlsx` to your computer.
+2.  Open the template in Excel (or compatible software).
+3.  Fill in the required fields on the "Setup" sheet (player names, HIs, course details, SIs). Refer to the "Excel File Formats" section for details on the structure.
+4.  Save your changes to the Excel file.
+5.  Back in the app, click the file input next to **"Import Excel File (.xlsx)"**.
+6.  Select your filled Excel template file.
+7.  Review the pre-filled data on the setup page and click **"Confirm Setup & Calculate Handicaps"**.
+
 ### Saving/Sharing (Export)
 
-1.  At any point after the initial setup is complete, click the **"Export Round Data (.json)"** button in the "Data Management" section.
-2.  A `.json` file (e.g., `golf_round_YYYY-MM-DD_HHMMSS.json`) containing the current state of your round (setup, scores, progress) will be downloaded to your computer.
+*   **JSON Export:** At any point after the initial setup is complete, click the **"Export Round Data (.json)"** button in the "Data Management" section. A `.json` file (e.g., `golf_round_YYYY-MM-DD_HHMMSS.json`) containing the current state of your round (setup, scores, progress) will be downloaded.
+*   **Excel Export:** Click **"Export Round to Excel (.xlsx)"** to save the current round state to a multi-sheet Excel file (e.g., `golf_round_export_YYYY-MM-DD_HHMMSS.xlsx`).
 
 ### Resuming/Loading (Import)
 
 1.  Open `index.html`.
-2.  In the "Data Management" section, click the file input next to **"Import Round / Setup File (.json)"**.
-3.  Select a previously exported `golf_round_*.json` file from your computer.
-4.  The application will load the round state, and you can continue where you left off.
+2.  In the "Data Management" section:
+    *   For JSON files: Click the file input next to **"Import Round/Setup File (.json)"** and select a previously exported `golf_round_*.json` file.
+    *   For Excel files: Click the file input next to **"Import Excel File (.xlsx)"** and select a previously exported `golf_round_export_*.xlsx` file.
+3.  The application will load the round state, and you can continue where you left off.
 
 ### Resuming (localStorage)
 
 1.  If you close the browser tab or window and reopen `index.html` later, the application will automatically attempt to load the last saved state from your browser's local storage.
 2.  A notification "Previous round progress loaded." will appear if successful.
 
-## JSON File Format Specification
+## File Format Specifications
 
-The application uses a JSON file for exporting, importing, and templates. The structure is as follows:
+### JSON File Format
+
+The application uses a JSON file for exporting, importing, and JSON templates. The structure is as follows:
 
 ```json
 {
@@ -138,7 +153,7 @@ The application uses a JSON file for exporting, importing, and templates. The st
 *   `course`, `points`: object
 *   `isRoundSetupComplete`: boolean
 
-**For a Setup Template (`golf_setup_template.json`):**
+**For a JSON Setup Template (`golf_setup_template.json`):**
 *   `isRoundSetupComplete` is `false`.
 *   `players[i].handicapIndex` can be `null`.
 *   `course.slopeRating`, `course.courseRating`, `course.par` can be `null`.
@@ -146,6 +161,39 @@ The application uses a JSON file for exporting, importing, and templates. The st
 *   All fields in `roundData.holes` (like `scores`, `netScores`, etc.) will typically be `null` or default (e.g., points object with 0s).
 *   `currentHole` is `1`.
 *   `team1TotalScore` and `team2TotalScore` are `0`.
+
+### Excel File Formats
+
+**A. `golf_setup_template.xlsx` Structure:**
+*   This file contains one sheet named "**Setup**".
+*   **"Setup" Sheet Structure:**
+    *   **Column A:** Contains labels for the data points (e.g., "Player A Name", "Course Name", "Hole 1 Stroke Index").
+    *   **Column B:** Intended for user-entered values corresponding to the labels in Column A.
+    *   **Column C (Optional in actual file, but present in downloaded template):** Provides notes or examples for the expected data format or range.
+    *   **Key Sections:** The sheet is organized into:
+        1.  Player Information (Player A-D Names and Handicap Indexes).
+        2.  Course Information (Course Name, Tee Name/Color, Slope Rating, Course Rating, Course Par).
+        3.  Hole Stroke Indexes (Hole 1 SI to Hole 18 SI).
+
+**B. `golf_round_export_*.xlsx` (Full Round Export) Structure:**
+*   This file contains three sheets: "**Setup**", "**Scores**", and "**Metadata**".
+    *   **"Setup" Sheet:**
+        *   Identical in structure and content to the `golf_setup_template.xlsx` "Setup" sheet, but populated with the actual data from the exported round.
+    *   **"Scores" Sheet:**
+        *   **Column A:** "Hole" (header), with values 1 through 18 in subsequent rows.
+        *   **Columns B-E:** Player names + " Gross" as headers (e.g., if Player A's name is "John Doe", the header will be "John Doe Gross"). These columns contain the gross scores for each player for each corresponding hole. Cells will be blank if a score has not yet been entered for that hole.
+    *   **"Metadata" Sheet:**
+        *   **Column A:** "Key" (header).
+        *   **Column B:** "Value" (header).
+        *   This sheet contains key-value pairs essential for restoring the round's state:
+            *   `currentHole`: The hole number that was next to be played (or 19 if the round was finished).
+            *   `isRoundSetupComplete`: `TRUE` (boolean, indicating the setup was finalized).
+            *   `playerAName`: Actual name of Player A.
+            *   `playerBName`: Actual name of Player B.
+            *   `playerCName`: Actual name of Player C.
+            *   `playerDName`: Actual name of Player D.
+
+For both JSON and Excel imports, the application uses these defined structures and performs validation against them to ensure data integrity.
 
 ## Limitations of localStorage Persistence
 
@@ -167,7 +215,7 @@ The automatic saving to `localStorage` is a convenience feature. It is subject t
 
 This is a static web application. To deploy it:
 1.  Ensure you have the three main files: `index.html`, `style.css`, and `script.js` in the same directory.
-2.  (Optional) Include `golf_setup_template.json` in the same directory as a ready-to-use template.
+2.  (Optional) Include `golf_setup_template.json` and `golf_setup_template.xlsx` (if manually created based on the provided structure) in the same directory as ready-to-use templates.
 3.  Upload these files to any static web hosting service. Examples include:
     *   GitHub Pages
     *   Netlify

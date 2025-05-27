@@ -117,12 +117,10 @@ function describeTeamResult(pv,t1="Team 1",t2="Team 2"){if(pv>0)return`${t1} win
 function calculatePointsForHole(hIdx){if(!roundData.holes[hIdx]||!roundData.holes[hIdx].netScores.every(s=>typeof s==='number'))return;const[nA,nB,nC,nD]=roundData.holes[hIdx].netScores;const pts={individual:[0,0,0,0],team:0};if(nA<nC)pts.individual[0]=1;else if(nC<nA)pts.individual[0]=-1;if(nA<nD)pts.individual[1]=1;else if(nD<nA)pts.individual[1]=-1;if(nB<nC)pts.individual[2]=1;else if(nC<nB)pts.individual[2]=-1;if(nB<nD)pts.individual[3]=1;else if(nD<nB)pts.individual[3]=-1;const bT1=Math.min(nA,nB),bT2=Math.min(nC,nD);if(bT1<bT2)pts.team=1;else if(bT2<bT1)pts.team=-1;roundData.holes[hIdx].points=pts;}
 function updateCumulativeScores(){roundData.team1TotalScore=0;roundData.team2TotalScore=0;for(const h of roundData.holes){if(h&&h.scores.some(s=>s!==null)){const p=h.points;if(p.individual[0]>0)roundData.team1TotalScore++;if(p.individual[1]>0)roundData.team1TotalScore++;if(p.individual[2]>0)roundData.team1TotalScore++;if(p.individual[3]>0)roundData.team1TotalScore++;if(p.individual[0]<0)roundData.team2TotalScore++;if(p.individual[1]<0)roundData.team2TotalScore++;if(p.individual[2]<0)roundData.team2TotalScore++;if(p.individual[3]<0)roundData.team2TotalScore++;if(p.team>0)roundData.team1TotalScore++;else if(p.team<0)roundData.team2TotalScore++;}}updateLeaderboardDisplay();}
 function updateLeaderboardDisplay(){const t1e=document.getElementById('team1Score'),t2e=document.getElementById('team2Score');if(t1e&&t2e){t1e.textContent=roundData.team1TotalScore;t2e.textContent=roundData.team2TotalScore;}}
-
-function updateHoleByHoleResultsDisplay(holeIndex) { // 0-indexed
+function updateHoleByHoleResultsDisplay(holeIndex) { 
     const container = document.getElementById('holeResultsContainer'); if (!container) return;
     const holeData = roundData.holes[holeIndex];
     if (!holeData || !holeData.scores.some(s => s !== null)) return;
-    
     let div = document.getElementById(`holeResultDisplay-${holeIndex + 1}`);
     if (!div) {
         div = document.createElement('div'); div.id = `holeResultDisplay-${holeIndex + 1}`; div.classList.add('hole-result-item');
@@ -133,120 +131,272 @@ function updateHoleByHoleResultsDisplay(holeIndex) { // 0-indexed
         }
         if(!inserted) container.appendChild(div);
     }
-
     const playerNames = roundData.players.map(p => p.name || `Player ${String.fromCharCode(65 + roundData.players.indexOf(p))}`);
-    const grossScores = holeData.scores;
-    const strokesReceived = holeData.strokesReceived;
-    const netScores = holeData.netScores;
-
-    let resultsHTML = `<h3>Hole ${holeIndex + 1}</h3>`;
-    resultsHTML += `<div class="player-hole-scores-container">`; // Wrapper for all player scores
+    const grossScores = holeData.scores; const strokesReceived = holeData.strokesReceived; const netScores = holeData.netScores;
+    let resultsHTML = `<h3>Hole ${holeIndex + 1}</h3><div class="player-hole-scores-container">`;
     for (let i = 0; i < 4; i++) {
-        resultsHTML += `<div class="player-score-details">
-            <span class="player-name">${playerNames[i]}:</span> 
-            <span class="score-item">Gross: ${grossScores[i]}</span>
-            <span class="score-item">Strokes: ${strokesReceived[i]}</span>
-            <span class="score-item">Net: ${netScores[i]}</span>
-        </div>`;
+        resultsHTML += `<div class="player-score-details"><span class="player-name">${playerNames[i]}:</span><span class="score-item">Gross: ${grossScores[i]}</span><span class="score-item">Strokes: ${strokesReceived[i]}</span><span class="score-item">Net: ${netScores[i]}</span></div>`;
     }
-    resultsHTML += `</div>`;
-
-    resultsHTML += `<p class="points-summary-title"><strong>Points Awarded:</strong></p><ul>`;
+    resultsHTML += `</div><p class="points-summary-title"><strong>Points Awarded:</strong></p><ul>`;
     resultsHTML += `<li>${describeMatchResult(holeData.points.individual[0], playerNames[0], playerNames[2])} (${playerNames[0]} vs ${playerNames[2]})</li>`;
     resultsHTML += `<li>${describeMatchResult(holeData.points.individual[1], playerNames[0], playerNames[3])} (${playerNames[0]} vs ${playerNames[3]})</li>`;
     resultsHTML += `<li>${describeMatchResult(holeData.points.individual[2], playerNames[1], playerNames[2])} (${playerNames[1]} vs ${playerNames[2]})</li>`;
     resultsHTML += `<li>${describeMatchResult(holeData.points.individual[3], playerNames[1], playerNames[3])} (${playerNames[1]} vs ${playerNames[3]})</li>`;
-    resultsHTML += `<li>${describeTeamResult(holeData.points.team)} (Team Better Ball)</li>`;
-    resultsHTML += `</ul>`;
+    resultsHTML += `<li>${describeTeamResult(holeData.points.team)} (Team Better Ball)</li></ul>`;
     div.innerHTML = resultsHTML;
 }
-
 function populateEditHoleSelector(){const sel=document.getElementById('editHoleSelector');if(!sel)return;sel.innerHTML='<option value="">Select Hole to Edit...</option>';const lim=(currentHole>18)?18:currentHole-1;for(let i=1;i<=lim;i++){if(roundData.holes[i-1]&&roundData.holes[i-1].scores.some(s=>s!==null)){const opt=document.createElement('option');opt.value=i;opt.textContent=`Hole ${i}`;sel.appendChild(opt);}}}
 
 // --- Export/Import/Template Functions ---
 function exportRoundData() { const stateToExport={roundData:roundData,currentHole:currentHole,isRoundSetupComplete:isRoundSetupComplete};const jsonString=JSON.stringify(stateToExport,null,2);const blob=new Blob([jsonString],{type:'application/json'});const now=new Date();const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;const timeStr=`${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}${String(now.getSeconds()).padStart(2,'0')}`;const filename=`golf_round_${dateStr}_${timeStr}.json`;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);displayNotification("Round data exported successfully!", "success"); }
 function downloadSetupTemplate() { const template={roundData:{players:[{name:"",handicapIndex:null,courseHandicap:0},{name:"",handicapIndex:null,courseHandicap:0},{name:"",handicapIndex:null,courseHandicap:0},{name:"",handicapIndex:null,courseHandicap:0}],course:{name:"",teeName:"",slopeRating:null,courseRating:null,par:null,strokeIndexes:Array(18).fill(null)},holes:Array(18).fill(null).map(()=>({scores:[null,null,null,null],strokesReceived:[null,null,null,null],netScores:[null,null,null,null],points:{individual:[0,0,0,0],team:0}})),team1TotalScore:0,team2TotalScore:0},currentHole:1,isRoundSetupComplete:false};const jsonString=JSON.stringify(template,null,2);const blob=new Blob([jsonString],{type:'application/json'});const filename="golf_setup_template.json";const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);displayNotification("Setup template downloaded.", "success"); }
-function importRoundData(event) {
-    const file = event.target.files[0]; if (!file) return;
-    if (file.type !== 'application/json') { displayNotification("Invalid file type. Please select a .json file.", "error", 0); event.target.value = ''; return; }
+function downloadExcelSetupTemplate() {
+    if (typeof XLSX === 'undefined') { displayNotification('Excel library not loaded. Cannot download template.', 'error', 0); return; }
+    const sheetData = [
+        ["Player Information", null, null], ["Player A Name", null, "Text"], ["Player A Handicap Index", null, "Number (e.g., -5.0 to 54.0)"],
+        ["Player B Name", null, "Text"], ["Player B Handicap Index", null, "Number"],
+        ["Player C Name", null, "Text"], ["Player C Handicap Index", null, "Number"],
+        ["Player D Name", null, "Text"], ["Player D Handicap Index", null, "Number"],
+        [null, null, null], 
+        ["Course Information", null, null], ["Course Name", null, "Text"], ["Tee Name/Color", null, "Text"],
+        ["Slope Rating", null, "Whole Number (55-155)"], ["Course Rating", null, "Number (e.g., 60-80)"], ["Course Par", null, "Whole Number (e.g., 65-75)"],
+        [null, null, null], 
+        ["Hole Stroke Indexes", null, "Enter unique numbers 1-18 for each hole"],
+    ];
+    for (let i = 1; i <= 18; i++) { sheetData.push([`Hole ${i} Stroke Index`, null, "Number (1-18, unique)"]); }
+    const ws = XLSX.utils.aoa_to_sheet(sheetData);
+    ws['!cols'] = [ { wch: 30 }, { wch: 25 }, { wch: 40 } ];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Setup");
+    XLSX.writeFile(wb, "golf_setup_template.xlsx");
+    displayNotification("Excel setup template downloaded.", "success");
+}
+function getCellValueByLabel(labelToFind, worksheet, utils) {
+    if (!worksheet || !worksheet['!ref']) return undefined;
+    const range = utils.decode_range(worksheet['!ref']);
+    for (let R = range.s.r; R <= range.e.r; ++R) {
+        const cellAddressA = utils.encode_cell({r: R, c: 0}); 
+        const cellA = worksheet[cellAddressA];
+        if (cellA && cellA.v && String(cellA.v).trim() === labelToFind) {
+            const cellAddressB = utils.encode_cell({r: R, c: 1}); 
+            const cellB = worksheet[cellAddressB];
+            return cellB ? cellB.v : undefined; 
+        }
+    }
+    return undefined;
+}
+
+function parseScore(value) {
+    if (value === null || value === undefined || String(value).trim() === "") {
+        return null;
+    }
+    const num = parseInt(value);
+    return !isNaN(num) ? num : null;
+}
+
+function handleExcelImport(event) { // Renamed from importExcelSetupTemplate
+    if (typeof XLSX === 'undefined') {
+        displayNotification('Excel library not loaded. Cannot import Excel file.', 'error', 0);
+        event.target.value = ''; return;
+    }
+    const file = event.target.files[0];
+    if (!file) { event.target.value = ''; return; }
+
     const reader = new FileReader();
     reader.onload = function(e) {
-        const jsonString = e.target.result; let importedState;
-        try { importedState = JSON.parse(jsonString); } catch (error) { displayNotification("Invalid JSON file or file is corrupted.", "error", 0); event.target.value = ''; return; }
+        const arrayBuffer = e.target.result;
+        const data = new Uint8Array(arrayBuffer);
+        let workbook;
+        try {
+            workbook = XLSX.read(data, { type: "array" });
+        } catch (err) {
+            displayNotification("Error reading Excel file. It might be corrupted or not a valid Excel file.", "error", 0);
+            event.target.value = ''; return;
+        }
+        
+        const utils = XLSX.utils;
+        const wsSetup = workbook.Sheets["Setup"];
+        const wsScores = workbook.Sheets["Scores"];
+        const wsMetadata = workbook.Sheets["Metadata"];
 
-        if (!importedState || typeof importedState !== 'object' || !importedState.hasOwnProperty('roundData') || !importedState.hasOwnProperty('currentHole') || !importedState.hasOwnProperty('isRoundSetupComplete')) {
-            displayNotification("Imported file has invalid data structure: Missing key properties.", "error", 0); event.target.value = ''; return;
+        if (!wsSetup || !wsMetadata) { // Scores sheet is optional for a setup-only template
+            displayNotification("Invalid Excel file: missing required sheets (Setup, Metadata).", "error", 0);
+            event.target.value = ''; return;
         }
-        const rd = importedState.roundData;
-        if (!rd || typeof rd !== 'object' || !Array.isArray(rd.players) || rd.players.length !== 4 || typeof rd.course !== 'object' || !Array.isArray(rd.holes) || rd.holes.length !== 18 || typeof rd.team1TotalScore !== 'number' || typeof rd.team2TotalScore !== 'number' || !Array.isArray(rd.course.strokeIndexes) || rd.course.strokeIndexes.length !== 18) {
-            displayNotification("Imported file has invalid roundData structure or array lengths.", "error", 0); event.target.value = ''; return;
+
+        // A. Parse "Metadata" Sheet
+        const importedCurrentHole = parseInt(getCellValueByLabel("currentHole", wsMetadata, utils));
+        const importedIsRoundSetupCompleteStr = String(getCellValueByLabel("isRoundSetupComplete", wsMetadata, utils)).toLowerCase();
+        const importedIsRoundSetupComplete = importedIsRoundSetupCompleteStr === 'true' || importedIsRoundSetupCompleteStr === '1';
+        
+        const playerANameMeta = String(getCellValueByLabel("playerAName", wsMetadata, utils) || "");
+        const playerBNameMeta = String(getCellValueByLabel("playerBName", wsMetadata, utils) || "");
+        const playerCNameMeta = String(getCellValueByLabel("playerCName", wsMetadata, utils) || "");
+        const playerDNameMeta = String(getCellValueByLabel("playerDName", wsMetadata, utils) || "");
+
+        if (isNaN(importedCurrentHole) || importedCurrentHole < 1 || importedCurrentHole > 19) {
+            displayNotification("Invalid 'currentHole' in Metadata sheet.", "error", 0); event.target.value = ''; return;
         }
-        for(const p of rd.players){ if(typeof p.name !== 'string' || typeof p.handicapIndex !== 'number' && p.handicapIndex !== null || typeof p.courseHandicap !== 'number'){ displayNotification("Imported file has invalid player data structure.", "error", 0); event.target.value = ''; return;}}
-        const filledSIs = rd.course.strokeIndexes.filter(si => si !== null);
-        if (filledSIs.length > 0 && filledSIs.length < 18) { displayNotification("If Stroke Indexes are provided, all 18 must be present.", "error", 0); event.target.value = ''; return; }
+        if (typeof importedIsRoundSetupComplete !== 'boolean') {
+            displayNotification("Invalid 'isRoundSetupComplete' in Metadata sheet.", "error", 0); event.target.value = ''; return;
+        }
+
+        // B. Parse "Setup" Sheet
+        const setupData = { players: [{}, {}, {}, {}], course: { strokeIndexes: [] } };
+        setupData.players[0].name = String(getCellValueByLabel("Player A Name", wsSetup, utils) || "").trim();
+        setupData.players[0].handicapIndex = parseFloat(getCellValueByLabel("Player A Handicap Index", wsSetup, utils));
+        setupData.players[1].name = String(getCellValueByLabel("Player B Name", wsSetup, utils) || "").trim();
+        setupData.players[1].handicapIndex = parseFloat(getCellValueByLabel("Player B Handicap Index", wsSetup, utils));
+        setupData.players[2].name = String(getCellValueByLabel("Player C Name", wsSetup, utils) || "").trim();
+        setupData.players[2].handicapIndex = parseFloat(getCellValueByLabel("Player C Handicap Index", wsSetup, utils));
+        setupData.players[3].name = String(getCellValueByLabel("Player D Name", wsSetup, utils) || "").trim();
+        setupData.players[3].handicapIndex = parseFloat(getCellValueByLabel("Player D Handicap Index", wsSetup, utils));
+        
+        if (setupData.players[0].name !== playerANameMeta || setupData.players[1].name !== playerBNameMeta || 
+            setupData.players[2].name !== playerCNameMeta || setupData.players[3].name !== playerDNameMeta) {
+            displayNotification("Player names in Setup sheet do not match Metadata sheet.", "error", 0); event.target.value = ''; return;
+        }
+        // Add more validation for H.I. ranges if needed, similar to manual setup
+
+        setupData.course.name = String(getCellValueByLabel("Course Name", wsSetup, utils) || "").trim();
+        setupData.course.teeName = String(getCellValueByLabel("Tee Name/Color", wsSetup, utils) || "").trim();
+        setupData.course.slopeRating = parseInt(getCellValueByLabel("Slope Rating", wsSetup, utils));
+        setupData.course.courseRating = parseFloat(getCellValueByLabel("Course Rating", wsSetup, utils));
+        setupData.course.par = parseInt(getCellValueByLabel("Course Par", wsSetup, utils));
+        // Add validation for course numeric fields (slope, rating, par)
+
+        for (let i = 1; i <= 18; i++) { setupData.course.strokeIndexes.push(parseScore(getCellValueByLabel(`Hole ${i} Stroke Index`, wsSetup, utils))); }
+        const filledSIs = setupData.course.strokeIndexes.filter(si => si !== null);
+        if (filledSIs.length > 0 && filledSIs.length < 18) { displayNotification("If Stroke Indexes are provided in Setup, all 18 must be present.", "error", 0); event.target.value = ''; return; }
         if (filledSIs.length === 18) {
             const siSet = new Set(filledSIs);
-            if (siSet.size !== 18) { displayNotification("Stroke Indexes in imported file are not unique.", "error", 0); event.target.value = ''; return; }
-            for(let i=1; i<=18; i++) { if(!siSet.has(i)) { displayNotification(`Stroke Index ${i} is missing in imported file.`, "error", 0); event.target.value = ''; return;}}
+            if (siSet.size !== 18 || filledSIs.some(si => si < 1 || si > 18)) { displayNotification("Stroke Indexes in Setup must be unique numbers from 1 to 18.", "error", 0); event.target.value = ''; return;}
         }
 
-        roundData = rd; currentHole = importedState.currentHole; isRoundSetupComplete = importedState.isRoundSetupComplete;
+
+        // C. Parse "Scores" Sheet (if it exists and round is setup complete)
+        const importedGrossScores = Array(18).fill(null).map(() => Array(4).fill(null));
+        if (wsScores && importedIsRoundSetupComplete) {
+            const scoreSheetData = utils.sheet_to_json(wsScores, { header: 1 });
+            if (scoreSheetData.length > 1) { // Header + data rows
+                const scoreHeaders = scoreSheetData[0].map(h => String(h).trim());
+                const expectedScoreHeaders = [
+                    "Hole", 
+                    playerANameMeta ? playerANameMeta + " Gross" : "Player A Gross",
+                    playerBNameMeta ? playerBNameMeta + " Gross" : "Player B Gross",
+                    playerCNameMeta ? playerCNameMeta + " Gross" : "Player C Gross",
+                    playerDNameMeta ? playerDNameMeta + " Gross" : "Player D Gross"
+                ];
+                // Basic header check - more robust check could map columns by name
+                if (scoreHeaders.length < 5 || scoreHeaders[0] !== expectedScoreHeaders[0]) {
+                    displayNotification("Scores sheet has unexpected headers.", "error", 0); event.target.value = ''; return;
+                }
+
+                for (let i = 1; i < scoreSheetData.length; i++) {
+                    const row = scoreSheetData[i];
+                    const holeNum = parseInt(row[0]);
+                    if (holeNum >= 1 && holeNum <= 18) {
+                        for (let p = 0; p < 4; p++) {
+                            importedGrossScores[holeNum - 1][p] = parseScore(row[p + 1]);
+                        }
+                    }
+                }
+            }
+        }
+        
+        // D. Final Validation and Data Assignment
+        roundData.players = setupData.players.map(p => ({...p, courseHandicap: 0})); // Reset course handicap
+        roundData.course = setupData.course;
+        currentHole = importedCurrentHole;
+        isRoundSetupComplete = importedIsRoundSetupComplete;
         isEditingMode = false; holeBeingEdited = -1;
+        initializeHoleData(true); // Resets scores, team totals, points
+
+        // E. Rebuild UI
+        const [pAN,pBN,pCN,pDN]=[document.getElementById('playerAName'),document.getElementById('playerBName'),document.getElementById('playerCName'),document.getElementById('playerDName')];
+        const [pAI,pBI,pCI,pDI]=[document.getElementById('playerAIndex'),document.getElementById('playerBIndex'),document.getElementById('playerCIndex'),document.getElementById('playerDIndex')];
+        const [cnI,tnI,slI,crI,prI]=[document.getElementById('courseName'),document.getElementById('teeName'),document.getElementById('slopeRating'),document.getElementById('courseRating'),document.getElementById('par')];
+        pAN.value=roundData.players[0].name;pBN.value=roundData.players[1].name;pCN.value=roundData.players[2].name;pDN.value=roundData.players[3].name;
+        pAI.value=isNaN(roundData.players[0].handicapIndex) ? '' : roundData.players[0].handicapIndex;
+        pBI.value=isNaN(roundData.players[1].handicapIndex) ? '' : roundData.players[1].handicapIndex;
+        pCI.value=isNaN(roundData.players[2].handicapIndex) ? '' : roundData.players[2].handicapIndex;
+        pDI.value=isNaN(roundData.players[3].handicapIndex) ? '' : roundData.players[3].handicapIndex;
+        cnI.value=roundData.course.name;tnI.value=roundData.course.teeName;
+        slI.value=isNaN(roundData.course.slopeRating) ? '' : roundData.course.slopeRating;
+        crI.value=isNaN(roundData.course.courseRating) ? '' : roundData.course.courseRating;
+        prI.value=isNaN(roundData.course.par) ? '' : roundData.course.par;
+        roundData.course.strokeIndexes.forEach((si,idx)=>{const siIn=document.getElementById(`hole${idx+1}SI`);if(siIn)siIn.value=(si === null ? '' : si);});
 
         if (isRoundSetupComplete) {
-            const [pAN,pBN,pCN,pDN]=[document.getElementById('playerAName'),document.getElementById('playerBName'),document.getElementById('playerCName'),document.getElementById('playerDName')];
-            const [pAI,pBI,pCI,pDI]=[document.getElementById('playerAIndex'),document.getElementById('playerBIndex'),document.getElementById('playerCIndex'),document.getElementById('playerDIndex')];
-            const [cnI,tnI,slI,crI,prI]=[document.getElementById('courseName'),document.getElementById('teeName'),document.getElementById('slopeRating'),document.getElementById('courseRating'),document.getElementById('par')];
-            pAN.value=rd.players[0].name;pBN.value=rd.players[1].name;pCN.value=rd.players[2].name;pDN.value=rd.players[3].name;
-            pAI.value=rd.players[0].handicapIndex;pBI.value=rd.players[1].handicapIndex;pCI.value=rd.players[2].handicapIndex;pDI.value=rd.players[3].handicapIndex;
-            cnI.value=rd.course.name;tnI.value=rd.course.teeName;slI.value=rd.course.slopeRating;crI.value=rd.course.courseRating;prI.value=rd.course.par;
-            rd.course.strokeIndexes.forEach((si,idx)=>{const siIn=document.getElementById(`hole${idx+1}SI`);if(siIn)siIn.value=(si === null ? '' : si);});
-            document.getElementById('playerACourseHandicap').textContent=`CH: ${rd.players[0].courseHandicap}`; document.getElementById('playerBCourseHandicap').textContent=`CH: ${rd.players[1].courseHandicap}`;
-            document.getElementById('playerCCourseHandicap').textContent=`CH: ${rd.players[2].courseHandicap}`; document.getElementById('playerDCourseHandicap').textContent=`CH: ${rd.players[3].courseHandicap}`;
-            hideSection('setupSection'); showSection('scoreEntrySection'); showSection('leaderboardSection'); showSection('holeResultsSection'); showSection('navigationSection');
-            updateCurrentHoleDisplay(); displayScoresForHole(currentHole > 18 && !isEditingMode ? 18 : (isEditingMode ? holeBeingEdited + 1 : currentHole) );
-            updateCumulativeScores(); 
+            calculateCourseHandicaps(); // Calculate based on imported setup
+            document.getElementById('playerACourseHandicap').textContent=`CH: ${roundData.players[0].courseHandicap}`; document.getElementById('playerBCourseHandicap').textContent=`CH: ${roundData.players[1].courseHandicap}`;
+            document.getElementById('playerCCourseHandicap').textContent=`CH: ${roundData.players[2].courseHandicap}`; document.getElementById('playerDCourseHandicap').textContent=`CH: ${roundData.players[3].courseHandicap}`;
+            
+            // Populate hole data from imported scores
+            for(let h=0; h < 18; h++){
+                if(importedGrossScores[h].some(s => s !== null)){ // If any score exists for this hole
+                    roundData.holes[h].scores = importedGrossScores[h];
+                    for(let p=0; p < 4; p++){
+                        const playerCH = roundData.players[p].courseHandicap;
+                        const holeSIVal = roundData.course.strokeIndexes[h];
+                        roundData.holes[h].strokesReceived[p] = getStrokesReceived(playerCH, holeSIVal);
+                        if(roundData.holes[h].scores[p] !== null){
+                             roundData.holes[h].netScores[p] = roundData.holes[h].scores[p] - roundData.holes[h].strokesReceived[p];
+                        }
+                    }
+                    calculatePointsForHole(h);
+                }
+            }
+            updateCumulativeScores();
             const hrCont=document.getElementById('holeResultsContainer');if(hrCont)hrCont.innerHTML='';
-            for(let i=0;i<18;i++){if(rd.holes[i]&&rd.holes[i].scores.some(s=>s!==null)){updateHoleByHoleResultsDisplay(i);}}
+            for(let i=0;i<18;i++){if(roundData.holes[i]&&roundData.holes[i].scores.some(s=>s!==null)){updateHoleByHoleResultsDisplay(i);}}
+            
+            hideSection('setupSection'); showSection('scoreEntrySection'); showSection('leaderboardSection'); showSection('holeResultsSection'); showSection('navigationSection');
+            updateCurrentHoleDisplay(); displayScoresForHole(currentHole > 18 ? 18 : currentHole); 
             populateEditHoleSelector();
             const [pasI,pbsI,pcsI,pdsI,sbmBtn] = [document.getElementById('playerAScore'),document.getElementById('playerBScore'),document.getElementById('playerCScore'),document.getElementById('playerDScore'), document.getElementById('submitScoresForHole')];
             if(currentHole>=19){pasI.disabled=true;pbsI.disabled=true;pcsI.disabled=true;pdsI.disabled=true;if(sbmBtn){sbmBtn.disabled=true;sbmBtn.textContent="Round Finished";}}
             else{pasI.disabled=false;pbsI.disabled=false;pcsI.disabled=false;pdsI.disabled=false;if(sbmBtn){sbmBtn.disabled=false;sbmBtn.textContent="Submit Scores for Hole / Next Hole";}}
-            displayNotification("Round data imported successfully!", "success");
-        } else { 
-            const [pAN,pBN,pCN,pDN]=[document.getElementById('playerAName'),document.getElementById('playerBName'),document.getElementById('playerCName'),document.getElementById('playerDName')];
-            const [pAI,pBI,pCI,pDI]=[document.getElementById('playerAIndex'),document.getElementById('playerBIndex'),document.getElementById('playerCIndex'),document.getElementById('playerDIndex')];
-            const [cnI,tnI,slI,crI,prI]=[document.getElementById('courseName'),document.getElementById('teeName'),document.getElementById('slopeRating'),document.getElementById('courseRating'),document.getElementById('par')];
-            pAN.value=rd.players[0].name;pBN.value=rd.players[1].name;pCN.value=rd.players[2].name;pDN.value=rd.players[3].name;
-            pAI.value=rd.players[0].handicapIndex === null ? '' : rd.players[0].handicapIndex; 
-            pBI.value=rd.players[1].handicapIndex === null ? '' : rd.players[1].handicapIndex;
-            pCI.value=rd.players[2].handicapIndex === null ? '' : rd.players[2].handicapIndex;
-            pDI.value=rd.players[3].handicapIndex === null ? '' : rd.players[3].handicapIndex;
-            cnI.value=rd.course.name;tnI.value=rd.course.teeName;
-            slI.value=rd.course.slopeRating === null ? '' : rd.course.slopeRating;
-            crI.value=rd.course.courseRating === null ? '' : rd.course.courseRating;
-            prI.value=rd.course.par === null ? '' : rd.course.par;
-            rd.course.strokeIndexes.forEach((si,idx)=>{const siIn=document.getElementById(`hole${idx+1}SI`);if(siIn)siIn.value=(si === null ? '' : si);});
-            initializeHoleData(true); 
+            displayNotification("Excel round data imported successfully!", "success");
+        } else { // This case handles an Excel file that's just a setup template
             showSection('setupSection'); hideSection('scoreEntrySection'); hideSection('leaderboardSection'); hideSection('holeResultsSection'); hideSection('navigationSection');
-            displayNotification("Setup data imported. Review and confirm setup.", "success");
+            displayNotification("Excel setup data imported. Review and confirm setup.", "success");
         }
         saveStateToLocalStorage(); 
         event.target.value = ''; 
     };
-    reader.onerror = function() { displayNotification("Error reading file.", "error", 0); event.target.value = ''; };
-    reader.readAsText(file);
+    reader.onerror = function() { displayNotification("Error reading the Excel file.", 'error', 0); event.target.value = ''; };
+    reader.readAsArrayBuffer(file);
 }
 
 
 // --- DOMContentLoaded ---
 document.addEventListener('DOMContentLoaded', () => {
+    const exportRoundExcelBtn = document.getElementById('exportRoundExcelButton'); 
+    if (typeof XLSX === 'undefined') {
+        console.error('SheetJS/xlsx library failed to load.');
+        displayNotification('Error: Excel functionality may be unavailable (library not loaded).', 'error', 0); 
+        if(exportRoundExcelBtn) exportRoundExcelBtn.disabled = true; 
+        const downloadExcelTemplateBtn = document.getElementById('downloadExcelTemplateButton');
+        if(downloadExcelTemplateBtn) downloadExcelTemplateBtn.disabled = true;
+        const importExcelInput = document.getElementById('importExcelFile'); // Corrected ID
+        if(importExcelInput) importExcelInput.disabled = true;
+
+    } else {
+        console.log('SheetJS/xlsx library loaded successfully.');
+    }
+
     const exportBtn = document.getElementById('exportRoundButton');
-    const importInput = document.getElementById('importFile');
+    const importInput = document.getElementById('importFile'); // JSON import
     const downloadTemplateBtn = document.getElementById('downloadTemplateButton'); 
+    const downloadExcelTemplateBtn = document.getElementById('downloadExcelTemplateButton'); 
+    const importExcelInput = document.getElementById('importExcelFile'); // Corrected ID
+    
     if(exportBtn) exportBtn.addEventListener('click', exportRoundData);
-    if(importInput) importInput.addEventListener('change', importRoundData);
+    if(importInput) importInput.addEventListener('change', importRoundData); // JSON import
     if(downloadTemplateBtn) downloadTemplateBtn.addEventListener('click', downloadSetupTemplate); 
+    if(downloadExcelTemplateBtn) downloadExcelTemplateBtn.addEventListener('click', downloadExcelSetupTemplate); 
+    if(importExcelInput) importExcelInput.addEventListener('change', handleExcelImport); // Excel import
+    if(exportRoundExcelBtn) exportRoundExcelBtn.addEventListener('click', exportRoundToExcel); 
 
     const pANIn=document.getElementById('playerAName'),pBNIn=document.getElementById('playerBName'),pCNIn=document.getElementById('playerCName'),pDNIn=document.getElementById('playerDName');
     const pAIdxIn=document.getElementById('playerAIndex'),pBIdxIn=document.getElementById('playerBIndex'),pCIdxIn=document.getElementById('playerCIndex'),pDIdxIn=document.getElementById('playerDIndex');
@@ -274,8 +424,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if(currentHole>=19&&!isEditingMode){pAScrIn.disabled=true;pBScrIn.disabled=true;pCScrIn.disabled=true;pDScrIn.disabled=true;if(submitScoresButton){submitScoresButton.disabled=true;submitScoresButton.textContent="Round Finished";}}
         if(isEditingMode){if(submitScoresButton)submitScoresButton.textContent=`Confirm Edits for Hole ${holeBeingEdited+1}`;if(editHSel)editHSel.disabled=true;if(goEdBtn)goEdBtn.disabled=true;}
         displayNotification("Previous round progress loaded.", "info");
+        if(exportRoundExcelBtn) exportRoundExcelBtn.disabled = false;
     } else {
         initializeHoleData(true); hideSection('scoreEntrySection');hideSection('leaderboardSection');hideSection('holeResultsSection');hideSection('navigationSection');showSection('setupSection');
+        if(exportRoundExcelBtn) exportRoundExcelBtn.disabled = true; 
     }
 
     if(submitSetupButton){submitSetupButton.addEventListener('click',()=>{
@@ -311,6 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const hrCont=document.getElementById('holeResultsContainer');if(hrCont)hrCont.innerHTML='';
         if(submitScoresButton){submitScoresButton.textContent="Submit Scores for Hole / Next Hole";submitScoresButton.disabled=false;}
         pAScrIn.disabled=false;pBScrIn.disabled=false;pCScrIn.disabled=false;pDScrIn.disabled=false;
+        if(exportRoundExcelBtn) exportRoundExcelBtn.disabled = false; 
         saveStateToLocalStorage();
         hideSection('setupSection');showSection('scoreEntrySection');showSection('leaderboardSection');showSection('holeResultsSection');showSection('navigationSection');
         displayNotification("Setup confirmed. Round started!", "success");
