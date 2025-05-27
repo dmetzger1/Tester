@@ -1,0 +1,335 @@
+/* Basic global styling */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: sans-serif;
+    line-height: 1.6;
+    background-color: #f4f4f4;
+    color: #333;
+    padding: 10px; /* Reduced padding for mobile */
+}
+
+/* Placeholder styles for main section divs */
+#setupSection,
+#scoreEntrySection,
+#leaderboardSection,
+#holeResultsSection,
+#navigationSection,
+#dataManagementSection {
+    border: 1px solid #ccc;
+    padding: 10px; /* Reduced padding for mobile */
+    margin-bottom: 10px; /* Reduced margin for mobile */
+    background-color: #fff;
+}
+
+/* Styling for setupSection inputs and labels - Mobile First */
+#setupSection h2 {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    font-size: 1.2em;
+}
+
+#setupSection div {
+    margin-bottom: 8px;
+}
+
+#setupSection label {
+    display: block; /* Stack label above input on small screens */
+    width: auto; /* Full width */
+    margin-bottom: 3px; /* Space between label and input */
+    font-weight: bold; /* Make labels bolder for clarity */
+}
+
+#setupSection input[type="text"],
+#setupSection input[type="number"] {
+    padding: 12px; /* Increased padding for touch targets */
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 100%; /* Full width on small screens */
+    font-size: 1em; 
+    margin-bottom: 8px; /* Space below input */
+}
+
+#setupSection .course-handicap-display {
+    display: block;
+    font-size: 0.9em;
+    margin-top: -5px;
+    margin-bottom: 8px;
+    color: #555;
+}
+
+
+#setupSection button {
+    padding: 12px 15px; /* Increased padding for touch */
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 15px;
+    width: 100%; /* Full width button */
+    font-size: 1em;
+}
+
+#setupSection button:hover {
+    background-color: #0056b3;
+}
+
+/* Stroke Index Input Styling - Mobile First */
+#strokeIndexInputsContainer {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* 3 columns for small screens */
+    gap: 8px; 
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.si-input-group {
+    display: flex;
+    flex-direction: column; /* Stack label over input */
+    align-items: stretch; /* Make children full width */
+    gap: 3px; 
+}
+
+.si-input-group label {
+    font-size: 0.8em; /* Slightly smaller for compact SI display */
+    margin-bottom: 2px;
+    text-align: center; 
+    font-weight: normal; 
+    line-height: 1.1; 
+}
+
+.si-input-group input[type="number"] {
+    width: 100%; 
+    padding: 10px; /* Increased padding */
+    font-size: 0.9em; 
+    text-align: center; 
+}
+
+/* Score Entry Section Styling - Mobile First */
+#scoreEntrySection h2 {
+    margin-bottom: 15px;
+    text-align: center;
+    font-size: 1.2em;
+}
+
+#scoreInputsContainer {
+    display: grid;
+    grid-template-columns: 1fr; 
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+#scoreInputsContainer div {
+    display: flex;
+    flex-direction: column; 
+}
+
+#scoreInputsContainer label {
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+#scoreInputsContainer input[type="number"] {
+    padding: 12px; /* Increased padding */
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1em;
+}
+
+#submitScoresForHole {
+    display: block;
+    width: 100%;
+    padding: 12px 15px; /* Increased padding */
+    background-color: #28a745; 
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1em;
+    margin-top: 10px;
+}
+
+#submitScoresForHole:hover {
+    background-color: #218838;
+}
+
+#submitScoresForHole:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
+/* Leaderboard Section Styling - Mobile First */
+#leaderboardSection {
+    text-align: center;
+}
+#leaderboardSection h2 { margin-bottom: 10px; font-size: 1.2em; }
+#leaderboardSection div { font-size: 1em; margin-bottom: 5px; } /* Slightly smaller for mobile */
+#leaderboardSection span { font-weight: bold; }
+
+/* Hole Results Section Styling - Mobile First */
+#holeResultsSection h2 { text-align: center; margin-bottom: 15px; font-size: 1.2em; }
+#holeResultsContainer {
+    display: grid;
+    grid-template-columns: 1fr; /* Single column for mobile */
+    gap: 10px; /* Reduced gap */
+}
+.hole-result-item {
+    border: 1px solid #ddd; padding: 10px; /* Reduced padding */
+    border-radius: 5px; background-color: #f9f9f9;
+}
+.hole-result-item h3 { margin-top: 0; margin-bottom: 8px; color: #337ab7; font-size: 1.1em;}
+.hole-result-item p { margin-bottom: 6px; line-height: 1.4; font-size: 0.9em; }
+.hole-result-item .player-hole-scores-container { margin-bottom: 8px; }
+.hole-result-item .player-score-details {
+    display: flex;
+    flex-wrap: wrap; /* Allow wrapping on very small screens */
+    justify-content: space-between; /* Distribute items */
+    padding: 4px 0;
+    border-bottom: 1px dashed #eee; /* Separator for each player's scores */
+}
+.hole-result-item .player-score-details:last-child {
+    border-bottom: none;
+}
+.hole-result-item .player-score-details .player-name {
+    font-weight: bold;
+    flex-basis: 100%; /* Full width for name on its own line for clarity */
+    margin-bottom: 2px;
+}
+.hole-result-item .player-score-details .score-item {
+    flex-basis: calc(33.33% - 5px); /* Approx 1/3 for Gross, Strokes, Net */
+    text-align: left; /* Align score details to the left */
+    font-size: 0.85em;
+}
+
+.hole-result-item .points-summary-title {
+    font-weight: bold;
+    margin-top: 10px;
+    margin-bottom: 5px;
+}
+.hole-result-item ul { list-style-type: none; padding-left: 0; margin-top: 5px; }
+.hole-result-item li { margin-bottom: 4px; font-size: 0.85em; }
+
+/* Notification Area Styling - Mobile First */
+#notificationArea {
+    background-color: #fff3cd; 
+    color: #856404; 
+    padding: 10px 15px;
+    border: 1px solid #ffeeba;
+    border-radius: 4px;
+    margin-bottom: 15px; /* Consistent margin */
+    text-align: center;
+}
+#localStorageDisclaimer { margin: 0; font-size: 0.85em; line-height: 1.4; }
+/* Dynamic Message Styling (Added at the end for clarity) */
+
+/* Navigation Section Styling - Mobile First */
+#navigationSection {
+    margin-top: 15px; padding: 10px; border: 1px solid #ddd;
+    background-color: #f9f9f9; border-radius: 5px;
+}
+#navigationSection h3 { margin-top: 0; margin-bottom: 10px; color: #337ab7; font-size: 1.1em; }
+#navigationSection label { display: block; margin-bottom: 5px; font-weight: bold; }
+#navigationSection select, #navigationSection button {
+    width: 100%; display: block; padding: 10px; /* Increased padding */
+    margin-bottom: 8px; border-radius: 4px; border: 1px solid #ccc;
+    font-size: 1em;
+}
+#navigationSection button { background-color: #f0ad4e; color: white; cursor: pointer; }
+#navigationSection button:hover { background-color: #ec971f; }
+#navigationSection button:disabled { background-color: #ccc; cursor: not-allowed; }
+
+/* Data Management Section Styling - Mobile First */
+#dataManagementSection {
+    margin-top: 15px; padding: 10px; border: 1px solid #ddd;
+    background-color: #f9f9f9; border-radius: 5px;
+}
+#dataManagementSection h3 { margin-top: 0; margin-bottom: 10px; color: #337ab7; text-align: center; font-size: 1.1em; }
+#dataManagementSection div { margin-bottom: 10px; }
+#dataManagementSection label { display: block; margin-bottom: 5px; font-weight: bold; }
+#dataManagementSection button, #dataManagementSection input[type="file"] {
+    padding: 10px 15px; display: block; width: 100%;
+    margin-bottom: 8px; border-radius: 4px; border: 1px solid #ccc;
+    font-size: 1em; box-sizing: border-box;
+}
+#dataManagementSection button { background-color: #5bc0de; color: white; cursor: pointer; border: none; }
+#dataManagementSection button:hover { background-color: #31b0d5; }
+
+
+/* Tablet and larger screens */
+@media (min-width: 600px) {
+    body { padding: 20px; }
+    #setupSection, #scoreEntrySection, #leaderboardSection, #holeResultsSection,
+    #navigationSection, #dataManagementSection { padding: 15px; margin-bottom: 15px; }
+
+    #setupSection div { display: flex; align-items: center; margin-bottom: 8px; }
+    #setupSection label { display: inline-block; width: 150px; margin-bottom: 0; margin-right: 10px; }
+    #setupSection input[type="text"], #setupSection input[type="number"] {
+        width: calc(100% - 165px); max-width: 280px; margin-bottom: 0;
+    }
+    #setupSection button { width: auto; } /* Allow button to size to content */
+    #setupSection .course-handicap-display { display: inline-block; margin-left: 10px; margin-top:0; }
+
+
+    #strokeIndexInputsContainer { grid-template-columns: repeat(4, 1fr); }
+    .si-input-group { flex-direction: row; align-items: center; }
+    .si-input-group label { flex-basis: 60%; text-align: left; font-weight: bold; font-size: 0.9em; line-height: 1.2; }
+    .si-input-group input[type="number"] { flex-basis: 40%; text-align: center; font-size: 1em; }
+
+    #scoreInputsContainer { grid-template-columns: repeat(2, 1fr); gap: 15px; }
+    #submitScoresForHole { width: auto; display: inline-block; }
+
+
+    #holeResultsContainer { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; }
+    .hole-result-item { padding: 15px; }
+    .hole-result-item h3 {font-size: 1.2em;}
+    /* .hole-result-item p {font-size: 1em;} */ /* Handled by .player-score-details and .points-summary-title */
+    .hole-result-item .player-score-details .player-name { flex-basis: auto; margin-right: 10px; } /* Name on same line */
+    .hole-result-item .player-score-details .score-item { flex-basis: auto; margin-right: 10px; } /* Adjust spacing */
+    .hole-result-item .player-score-details { justify-content: flex-start; } /* Align to start */
+    .hole-result-item li {font-size: 0.95em;}
+
+
+    #navigationSection { display: flex; align-items: center; flex-wrap: wrap; }
+    #navigationSection label { display: inline-block; margin-bottom: 0; margin-right: 5px; }
+    #navigationSection select, #navigationSection button { width: auto; margin-top: 0; margin-right: 10px; margin-bottom: 5px; }
+    
+    #dataManagementSection div { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap;}
+    #dataManagementSection label { display: inline-block; margin-bottom: 0; margin-right: 10px;}
+    #dataManagementSection button, #dataManagementSection input[type="file"] {
+        width: auto; display: inline-block; margin-right: 10px; margin-bottom: 5px;
+    }
+}
+
+/* Desktop screens */
+@media (min-width: 992px) {
+    #strokeIndexInputsContainer { grid-template-columns: repeat(6, 1fr); }
+    #scoreInputsContainer { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Dynamic Message Styling */
+.dynamic-message { 
+    padding: 12px; /* Increased padding */
+    margin-top: 0; /* Adjusted to be part of notificationArea */
+    margin-bottom: 10px; /* Space below message if it's shown alone */
+    border-radius: 4px; 
+    display: none; /* Initially hidden */ 
+    text-align: center;
+    font-weight: bold;
+    font-size: 0.95em;
+    border-style: solid;
+    border-width: 1px;
+}
+.dynamic-message.info { background-color: #e6f7ff; border-color: #91d5ff; color: #0050b3; }
+.dynamic-message.success { background-color: #f6ffed; border-color: #b7eb8f; color: #237804; }
+.dynamic-message.error { background-color: #fff1f0; border-color: #ffa39e; color: #cf1322; }
+
+
+/* Class to hide sections */
+.hidden {
+    display: none;
+}

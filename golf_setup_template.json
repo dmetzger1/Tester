@@ -1,0 +1,581 @@
+{
+  "roundData": {
+    "players": [
+      {
+        "name": "",
+        "handicapIndex": null,
+        "courseHandicap": 0
+      },
+      {
+        "name": "",
+        "handicapIndex": null,
+        "courseHandicap": 0
+      },
+      {
+        "name": "",
+        "handicapIndex": null,
+        "courseHandicap": 0
+      },
+      {
+        "name": "",
+        "handicapIndex": null,
+        "courseHandicap": 0
+      }
+    ],
+    "course": {
+      "name": "",
+      "teeName": "",
+      "slopeRating": null,
+      "courseRating": null,
+      "par": null,
+      "strokeIndexes": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "holes": [
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      },
+      {
+        "scores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "strokesReceived": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "netScores": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "points": {
+          "individual": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "team": 0
+        }
+      }
+    ],
+    "team1TotalScore": 0,
+    "team2TotalScore": 0
+  },
+  "currentHole": 1,
+  "isRoundSetupComplete": false
+}
