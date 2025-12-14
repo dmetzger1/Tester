@@ -124,10 +124,11 @@ function updateHoleByHoleResultsDisplay(holeIndex) {
     let div = document.getElementById(`holeResultDisplay-${holeIndex + 1}`);
     if (!div) {
         div = document.createElement('div'); div.id = `holeResultDisplay-${holeIndex + 1}`; div.classList.add('hole-result-item');
-        const existingHoles = Array.from(container.children).map(child => parseInt(child.id.split('-')[2]));
         let inserted = false;
-        for(let i=0; i < existingHoles.length; i++){
-            if((holeIndex + 1) < existingHoles[i]){ container.insertBefore(div, container.children[i]); inserted = true; break; }
+        for(let i=0; i < container.children.length; i++){
+            const child = container.children[i];
+            const childHoleNum = parseInt(child.id.substring(18));
+            if((holeIndex + 1) < childHoleNum){ container.insertBefore(div, child); inserted = true; break; }
         }
         if(!inserted) container.appendChild(div);
     }
@@ -392,11 +393,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const importExcelInput = document.getElementById('importExcelFile'); // Corrected ID
     
     if(exportBtn) exportBtn.addEventListener('click', exportRoundData);
-    if(importInput) importInput.addEventListener('change', importRoundData); // JSON import
+    // if(importInput) importInput.addEventListener('change', importRoundData); // JSON import - Function missing
     if(downloadTemplateBtn) downloadTemplateBtn.addEventListener('click', downloadSetupTemplate); 
     if(downloadExcelTemplateBtn) downloadExcelTemplateBtn.addEventListener('click', downloadExcelSetupTemplate); 
     if(importExcelInput) importExcelInput.addEventListener('change', handleExcelImport); // Excel import
-    if(exportRoundExcelBtn) exportRoundExcelBtn.addEventListener('click', exportRoundToExcel); 
+    // if(exportRoundExcelBtn) exportRoundExcelBtn.addEventListener('click', exportRoundToExcel);
 
     const pANIn=document.getElementById('playerAName'),pBNIn=document.getElementById('playerBName'),pCNIn=document.getElementById('playerCName'),pDNIn=document.getElementById('playerDName');
     const pAIdxIn=document.getElementById('playerAIndex'),pBIdxIn=document.getElementById('playerBIndex'),pCIdxIn=document.getElementById('playerCIndex'),pDIdxIn=document.getElementById('playerDIndex');
