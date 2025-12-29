@@ -117,6 +117,25 @@ function describeTeamResult(pv,t1="Team 1",t2="Team 2"){if(pv>0)return`${t1} win
 function calculatePointsForHole(hIdx){if(!roundData.holes[hIdx]||!roundData.holes[hIdx].netScores.every(s=>typeof s==='number'))return;const[nA,nB,nC,nD]=roundData.holes[hIdx].netScores;const pts={individual:[0,0,0,0],team:0};if(nA<nC)pts.individual[0]=1;else if(nC<nA)pts.individual[0]=-1;if(nA<nD)pts.individual[1]=1;else if(nD<nA)pts.individual[1]=-1;if(nB<nC)pts.individual[2]=1;else if(nC<nB)pts.individual[2]=-1;if(nB<nD)pts.individual[3]=1;else if(nD<nB)pts.individual[3]=-1;const bT1=Math.min(nA,nB),bT2=Math.min(nC,nD);if(bT1<bT2)pts.team=1;else if(bT2<bT1)pts.team=-1;roundData.holes[hIdx].points=pts;}
 function updateCumulativeScores(){roundData.team1TotalScore=0;roundData.team2TotalScore=0;for(const h of roundData.holes){if(h&&h.scores.some(s=>s!==null)){const p=h.points;if(p.individual[0]>0)roundData.team1TotalScore++;if(p.individual[1]>0)roundData.team1TotalScore++;if(p.individual[2]>0)roundData.team1TotalScore++;if(p.individual[3]>0)roundData.team1TotalScore++;if(p.individual[0]<0)roundData.team2TotalScore++;if(p.individual[1]<0)roundData.team2TotalScore++;if(p.individual[2]<0)roundData.team2TotalScore++;if(p.individual[3]<0)roundData.team2TotalScore++;if(p.team>0)roundData.team1TotalScore++;else if(p.team<0)roundData.team2TotalScore++;}}updateLeaderboardDisplay();}
 function updateLeaderboardDisplay(){const t1e=document.getElementById('team1Score'),t2e=document.getElementById('team2Score');if(t1e&&t2e){t1e.textContent=roundData.team1TotalScore;t2e.textContent=roundData.team2TotalScore;}}
+
+function generateHoleResultHTML(holeIndex) {
+    const holeData = roundData.holes[holeIndex];
+    if (!holeData) return '';
+    const playerNames = roundData.players.map(p => p.name || `Player ${String.fromCharCode(65 + roundData.players.indexOf(p))}`);
+    const grossScores = holeData.scores; const strokesReceived = holeData.strokesReceived; const netScores = holeData.netScores;
+    let resultsHTML = `<h3>Hole ${holeIndex + 1}</h3><div class="player-hole-scores-container">`;
+    for (let i = 0; i < 4; i++) {
+        resultsHTML += `<div class="player-score-details"><span class="player-name">${playerNames[i]}:</span><span class="score-item">Gross: ${grossScores[i]}</span><span class="score-item">Strokes: ${strokesReceived[i]}</span><span class="score-item">Net: ${netScores[i]}</span></div>`;
+    }
+    resultsHTML += `</div><p class="points-summary-title"><strong>Points Awarded:</strong></p><ul>`;
+    resultsHTML += `<li>${describeMatchResult(holeData.points.individual[0], playerNames[0], playerNames[2])} (${playerNames[0]} vs ${playerNames[2]})</li>`;
+    resultsHTML += `<li>${describeMatchResult(holeData.points.individual[1], playerNames[0], playerNames[3])} (${playerNames[0]} vs ${playerNames[3]})</li>`;
+    resultsHTML += `<li>${describeMatchResult(holeData.points.individual[2], playerNames[1], playerNames[2])} (${playerNames[1]} vs ${playerNames[2]})</li>`;
+    resultsHTML += `<li>${describeMatchResult(holeData.points.individual[3], playerNames[1], playerNames[3])} (${playerNames[1]} vs ${playerNames[3]})</li>`;
+    resultsHTML += `<li>${describeTeamResult(holeData.points.team)} (Team Better Ball)</li></ul>`;
+    return resultsHTML;
+}
+
 function updateHoleByHoleResultsDisplay(holeIndex) { 
     const container = document.getElementById('holeResultsContainer'); if (!container) return;
     const holeData = roundData.holes[holeIndex];
@@ -131,23 +150,64 @@ function updateHoleByHoleResultsDisplay(holeIndex) {
         }
         if(!inserted) container.appendChild(div);
     }
-    const playerNames = roundData.players.map(p => p.name || `Player ${String.fromCharCode(65 + roundData.players.indexOf(p))}`);
-    const grossScores = holeData.scores; const strokesReceived = holeData.strokesReceived; const netScores = holeData.netScores;
-    let resultsHTML = `<h3>Hole ${holeIndex + 1}</h3><div class="player-hole-scores-container">`;
-    for (let i = 0; i < 4; i++) {
-        resultsHTML += `<div class="player-score-details"><span class="player-name">${playerNames[i]}:</span><span class="score-item">Gross: ${grossScores[i]}</span><span class="score-item">Strokes: ${strokesReceived[i]}</span><span class="score-item">Net: ${netScores[i]}</span></div>`;
-    }
-    resultsHTML += `</div><p class="points-summary-title"><strong>Points Awarded:</strong></p><ul>`;
-    resultsHTML += `<li>${describeMatchResult(holeData.points.individual[0], playerNames[0], playerNames[2])} (${playerNames[0]} vs ${playerNames[2]})</li>`;
-    resultsHTML += `<li>${describeMatchResult(holeData.points.individual[1], playerNames[0], playerNames[3])} (${playerNames[0]} vs ${playerNames[3]})</li>`;
-    resultsHTML += `<li>${describeMatchResult(holeData.points.individual[2], playerNames[1], playerNames[2])} (${playerNames[1]} vs ${playerNames[2]})</li>`;
-    resultsHTML += `<li>${describeMatchResult(holeData.points.individual[3], playerNames[1], playerNames[3])} (${playerNames[1]} vs ${playerNames[3]})</li>`;
-    resultsHTML += `<li>${describeTeamResult(holeData.points.team)} (Team Better Ball)</li></ul>`;
-    div.innerHTML = resultsHTML;
+    div.innerHTML = generateHoleResultHTML(holeIndex);
 }
+
+function renderAllHoleResults() {
+    const container = document.getElementById('holeResultsContainer');
+    if (!container) return;
+
+    // Clear existing content
+    container.innerHTML = '';
+
+    const fragment = document.createDocumentFragment();
+    let hasResults = false;
+
+    for (let i = 0; i < 18; i++) {
+        if (roundData.holes[i] && roundData.holes[i].scores.some(s => s !== null)) {
+            const div = document.createElement('div');
+            div.id = `holeResultDisplay-${i + 1}`;
+            div.classList.add('hole-result-item');
+            div.innerHTML = generateHoleResultHTML(i);
+            fragment.appendChild(div);
+            hasResults = true;
+        }
+    }
+
+    if (hasResults) {
+        container.appendChild(fragment);
+    }
+}
+
 function populateEditHoleSelector(){const sel=document.getElementById('editHoleSelector');if(!sel)return;sel.innerHTML='<option value="">Select Hole to Edit...</option>';const lim=(currentHole>18)?18:currentHole-1;for(let i=1;i<=lim;i++){if(roundData.holes[i-1]&&roundData.holes[i-1].scores.some(s=>s!==null)){const opt=document.createElement('option');opt.value=i;opt.textContent=`Hole ${i}`;sel.appendChild(opt);}}}
 
 // --- Export/Import/Template Functions ---
+function importRoundData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const importedState = JSON.parse(e.target.result);
+            if (importedState.roundData) {
+                roundData = importedState.roundData;
+                currentHole = importedState.currentHole;
+                isRoundSetupComplete = importedState.isRoundSetupComplete;
+                isEditingMode = importedState.isEditingMode || false;
+                holeBeingEdited = importedState.holeBeingEdited || -1;
+                saveStateToLocalStorage();
+                location.reload();
+            } else {
+                displayNotification("Invalid JSON file.", "error");
+            }
+        } catch (error) {
+            console.error("Error importing round data:", error);
+            displayNotification("Error parsing JSON file.", "error");
+        }
+    };
+    reader.readAsText(file);
+}
+
 function exportRoundData() { const stateToExport={roundData:roundData,currentHole:currentHole,isRoundSetupComplete:isRoundSetupComplete};const jsonString=JSON.stringify(stateToExport,null,2);const blob=new Blob([jsonString],{type:'application/json'});const now=new Date();const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;const timeStr=`${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}${String(now.getSeconds()).padStart(2,'0')}`;const filename=`golf_round_${dateStr}_${timeStr}.json`;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);displayNotification("Round data exported successfully!", "success"); }
 function downloadSetupTemplate() { const template={roundData:{players:[{name:"",handicapIndex:null,courseHandicap:0},{name:"",handicapIndex:null,courseHandicap:0},{name:"",handicapIndex:null,courseHandicap:0},{name:"",handicapIndex:null,courseHandicap:0}],course:{name:"",teeName:"",slopeRating:null,courseRating:null,par:null,strokeIndexes:Array(18).fill(null)},holes:Array(18).fill(null).map(()=>({scores:[null,null,null,null],strokesReceived:[null,null,null,null],netScores:[null,null,null,null],points:{individual:[0,0,0,0],team:0}})),team1TotalScore:0,team2TotalScore:0},currentHole:1,isRoundSetupComplete:false};const jsonString=JSON.stringify(template,null,2);const blob=new Blob([jsonString],{type:'application/json'});const filename="golf_setup_template.json";const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);displayNotification("Setup template downloaded.", "success"); }
 function downloadExcelSetupTemplate() {
@@ -347,8 +407,7 @@ function handleExcelImport(event) { // Renamed from importExcelSetupTemplate
                 }
             }
             updateCumulativeScores();
-            const hrCont=document.getElementById('holeResultsContainer');if(hrCont)hrCont.innerHTML='';
-            for(let i=0;i<18;i++){if(roundData.holes[i]&&roundData.holes[i].scores.some(s=>s!==null)){updateHoleByHoleResultsDisplay(i);}}
+            renderAllHoleResults();
             
             hideSection('setupSection'); showSection('scoreEntrySection'); showSection('leaderboardSection'); showSection('holeResultsSection'); showSection('navigationSection');
             updateCurrentHoleDisplay(); displayScoresForHole(currentHole > 18 ? 18 : currentHole); 
@@ -396,7 +455,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if(downloadTemplateBtn) downloadTemplateBtn.addEventListener('click', downloadSetupTemplate); 
     if(downloadExcelTemplateBtn) downloadExcelTemplateBtn.addEventListener('click', downloadExcelSetupTemplate); 
     if(importExcelInput) importExcelInput.addEventListener('change', handleExcelImport); // Excel import
-    if(exportRoundExcelBtn) exportRoundExcelBtn.addEventListener('click', exportRoundToExcel); 
+    if(exportRoundExcelBtn) {
+        if (typeof exportRoundToExcel === 'function') {
+             exportRoundExcelBtn.addEventListener('click', exportRoundToExcel);
+        } else {
+             // Disable button if function missing (prevents crash on load)
+             exportRoundExcelBtn.disabled = true;
+             console.warn("exportRoundToExcel function not found. Disabling export button.");
+        }
+    }
 
     const pANIn=document.getElementById('playerAName'),pBNIn=document.getElementById('playerBName'),pCNIn=document.getElementById('playerCName'),pDNIn=document.getElementById('playerDName');
     const pAIdxIn=document.getElementById('playerAIndex'),pBIdxIn=document.getElementById('playerBIndex'),pCIdxIn=document.getElementById('playerCIndex'),pDIdxIn=document.getElementById('playerDIndex');
@@ -418,8 +485,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('playerCCourseHandicap').textContent=`CH: ${roundData.players[2].courseHandicap}`; document.getElementById('playerDCourseHandicap').textContent=`CH: ${roundData.players[3].courseHandicap}`;
         hideSection('setupSection');showSection('scoreEntrySection');showSection('leaderboardSection');showSection('holeResultsSection');showSection('navigationSection');
         updateCurrentHoleDisplay();displayScoresForHole(isEditingMode?holeBeingEdited+1:currentHole);updateCumulativeScores();
-        const hrC=document.getElementById('holeResultsContainer');if(hrC)hrC.innerHTML='';
-        for(let i=0;i<18;i++){if(roundData.holes[i]&&roundData.holes[i].scores.some(s=>s!==null)){updateHoleByHoleResultsDisplay(i);}}
+        renderAllHoleResults();
         populateEditHoleSelector();
         if(currentHole>=19&&!isEditingMode){pAScrIn.disabled=true;pBScrIn.disabled=true;pCScrIn.disabled=true;pDScrIn.disabled=true;if(submitScoresButton){submitScoresButton.disabled=true;submitScoresButton.textContent="Round Finished";}}
         if(isEditingMode){if(submitScoresButton)submitScoresButton.textContent=`Confirm Edits for Hole ${holeBeingEdited+1}`;if(editHSel)editHSel.disabled=true;if(goEdBtn)goEdBtn.disabled=true;}
