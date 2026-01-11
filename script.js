@@ -52,6 +52,37 @@ function displayNotification(message, type = 'info', duration = 5000) {
     }
 }
 
+// --- Missing Functions ---
+function importRoundData(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+        try {
+            const importedData = JSON.parse(event.target.result);
+            if (importedData.roundData && importedData.currentHole) {
+                roundData = importedData.roundData;
+                currentHole = importedData.currentHole;
+                isRoundSetupComplete = importedData.isRoundSetupComplete;
+                saveStateToLocalStorage();
+                location.reload();
+            } else {
+                displayNotification("Invalid JSON file.", "error");
+            }
+        } catch(err) {
+            displayNotification("Error parsing JSON.", "error");
+        }
+    };
+    reader.readAsText(file);
+}
+
+function exportRoundToExcel() {
+    if (typeof XLSX === 'undefined') { displayNotification('Excel library not loaded.', 'error'); return; }
+    // Implementation for exportRoundToExcel would go here.
+    // For now, providing a placeholder to prevent ReferenceError.
+    displayNotification("Export to Excel feature coming soon.", "info");
+}
+
 // --- LocalStorage Functions ---
 function saveStateToLocalStorage() {
     const stateToSave = {
@@ -117,10 +148,31 @@ function describeTeamResult(pv,t1="Team 1",t2="Team 2"){if(pv>0)return`${t1} win
 function calculatePointsForHole(hIdx){if(!roundData.holes[hIdx]||!roundData.holes[hIdx].netScores.every(s=>typeof s==='number'))return;const[nA,nB,nC,nD]=roundData.holes[hIdx].netScores;const pts={individual:[0,0,0,0],team:0};if(nA<nC)pts.individual[0]=1;else if(nC<nA)pts.individual[0]=-1;if(nA<nD)pts.individual[1]=1;else if(nD<nA)pts.individual[1]=-1;if(nB<nC)pts.individual[2]=1;else if(nC<nB)pts.individual[2]=-1;if(nB<nD)pts.individual[3]=1;else if(nD<nB)pts.individual[3]=-1;const bT1=Math.min(nA,nB),bT2=Math.min(nC,nD);if(bT1<bT2)pts.team=1;else if(bT2<bT1)pts.team=-1;roundData.holes[hIdx].points=pts;}
 function updateCumulativeScores(){roundData.team1TotalScore=0;roundData.team2TotalScore=0;for(const h of roundData.holes){if(h&&h.scores.some(s=>s!==null)){const p=h.points;if(p.individual[0]>0)roundData.team1TotalScore++;if(p.individual[1]>0)roundData.team1TotalScore++;if(p.individual[2]>0)roundData.team1TotalScore++;if(p.individual[3]>0)roundData.team1TotalScore++;if(p.individual[0]<0)roundData.team2TotalScore++;if(p.individual[1]<0)roundData.team2TotalScore++;if(p.individual[2]<0)roundData.team2TotalScore++;if(p.individual[3]<0)roundData.team2TotalScore++;if(p.team>0)roundData.team1TotalScore++;else if(p.team<0)roundData.team2TotalScore++;}}updateLeaderboardDisplay();}
 function updateLeaderboardDisplay(){const t1e=document.getElementById('team1Score'),t2e=document.getElementById('team2Score');if(t1e&&t2e){t1e.textContent=roundData.team1TotalScore;t2e.textContent=roundData.team2TotalScore;}}
+
+function generateHoleResultHTML(holeIndex) {
+    const holeData = roundData.holes[holeIndex];
+    if (!holeData) return '';
+    const playerNames = roundData.players.map(p => p.name || `Player ${String.fromCharCode(65 + roundData.players.indexOf(p))}`);
+    const grossScores = holeData.scores; const strokesReceived = holeData.strokesReceived; const netScores = holeData.netScores;
+
+    let html = `<h3>Hole ${holeIndex + 1}</h3><div class="player-hole-scores-container">`;
+    for (let i = 0; i < 4; i++) {
+        html += `<div class="player-score-details"><span class="player-name">${playerNames[i]}:</span><span class="score-item">Gross: ${grossScores[i]}</span><span class="score-item">Strokes: ${strokesReceived[i]}</span><span class="score-item">Net: ${netScores[i]}</span></div>`;
+    }
+    html += `</div><p class="points-summary-title"><strong>Points Awarded:</strong></p><ul>`;
+    html += `<li>${describeMatchResult(holeData.points.individual[0], playerNames[0], playerNames[2])} (${playerNames[0]} vs ${playerNames[2]})</li>`;
+    html += `<li>${describeMatchResult(holeData.points.individual[1], playerNames[0], playerNames[3])} (${playerNames[0]} vs ${playerNames[3]})</li>`;
+    html += `<li>${describeMatchResult(holeData.points.individual[2], playerNames[1], playerNames[2])} (${playerNames[1]} vs ${playerNames[2]})</li>`;
+    html += `<li>${describeMatchResult(holeData.points.individual[3], playerNames[1], playerNames[3])} (${playerNames[1]} vs ${playerNames[3]})</li>`;
+    html += `<li>${describeTeamResult(holeData.points.team)} (Team Better Ball)</li></ul>`;
+    return html;
+}
+
 function updateHoleByHoleResultsDisplay(holeIndex) { 
     const container = document.getElementById('holeResultsContainer'); if (!container) return;
     const holeData = roundData.holes[holeIndex];
     if (!holeData || !holeData.scores.some(s => s !== null)) return;
+
     let div = document.getElementById(`holeResultDisplay-${holeIndex + 1}`);
     if (!div) {
         div = document.createElement('div'); div.id = `holeResultDisplay-${holeIndex + 1}`; div.classList.add('hole-result-item');
@@ -131,20 +183,28 @@ function updateHoleByHoleResultsDisplay(holeIndex) {
         }
         if(!inserted) container.appendChild(div);
     }
-    const playerNames = roundData.players.map(p => p.name || `Player ${String.fromCharCode(65 + roundData.players.indexOf(p))}`);
-    const grossScores = holeData.scores; const strokesReceived = holeData.strokesReceived; const netScores = holeData.netScores;
-    let resultsHTML = `<h3>Hole ${holeIndex + 1}</h3><div class="player-hole-scores-container">`;
-    for (let i = 0; i < 4; i++) {
-        resultsHTML += `<div class="player-score-details"><span class="player-name">${playerNames[i]}:</span><span class="score-item">Gross: ${grossScores[i]}</span><span class="score-item">Strokes: ${strokesReceived[i]}</span><span class="score-item">Net: ${netScores[i]}</span></div>`;
-    }
-    resultsHTML += `</div><p class="points-summary-title"><strong>Points Awarded:</strong></p><ul>`;
-    resultsHTML += `<li>${describeMatchResult(holeData.points.individual[0], playerNames[0], playerNames[2])} (${playerNames[0]} vs ${playerNames[2]})</li>`;
-    resultsHTML += `<li>${describeMatchResult(holeData.points.individual[1], playerNames[0], playerNames[3])} (${playerNames[0]} vs ${playerNames[3]})</li>`;
-    resultsHTML += `<li>${describeMatchResult(holeData.points.individual[2], playerNames[1], playerNames[2])} (${playerNames[1]} vs ${playerNames[2]})</li>`;
-    resultsHTML += `<li>${describeMatchResult(holeData.points.individual[3], playerNames[1], playerNames[3])} (${playerNames[1]} vs ${playerNames[3]})</li>`;
-    resultsHTML += `<li>${describeTeamResult(holeData.points.team)} (Team Better Ball)</li></ul>`;
-    div.innerHTML = resultsHTML;
+    div.innerHTML = generateHoleResultHTML(holeIndex);
 }
+
+function renderAllHoleResults() {
+    const container = document.getElementById('holeResultsContainer');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const fragment = document.createDocumentFragment();
+
+    for (let i = 0; i < 18; i++) {
+        if (roundData.holes[i] && roundData.holes[i].scores.some(s => s !== null)) {
+            const div = document.createElement('div');
+            div.id = `holeResultDisplay-${i + 1}`;
+            div.classList.add('hole-result-item');
+            div.innerHTML = generateHoleResultHTML(i);
+            fragment.appendChild(div);
+        }
+    }
+    container.appendChild(fragment);
+}
+
 function populateEditHoleSelector(){const sel=document.getElementById('editHoleSelector');if(!sel)return;sel.innerHTML='<option value="">Select Hole to Edit...</option>';const lim=(currentHole>18)?18:currentHole-1;for(let i=1;i<=lim;i++){if(roundData.holes[i-1]&&roundData.holes[i-1].scores.some(s=>s!==null)){const opt=document.createElement('option');opt.value=i;opt.textContent=`Hole ${i}`;sel.appendChild(opt);}}}
 
 // --- Export/Import/Template Functions ---
@@ -347,8 +407,7 @@ function handleExcelImport(event) { // Renamed from importExcelSetupTemplate
                 }
             }
             updateCumulativeScores();
-            const hrCont=document.getElementById('holeResultsContainer');if(hrCont)hrCont.innerHTML='';
-            for(let i=0;i<18;i++){if(roundData.holes[i]&&roundData.holes[i].scores.some(s=>s!==null)){updateHoleByHoleResultsDisplay(i);}}
+            renderAllHoleResults();
             
             hideSection('setupSection'); showSection('scoreEntrySection'); showSection('leaderboardSection'); showSection('holeResultsSection'); showSection('navigationSection');
             updateCurrentHoleDisplay(); displayScoresForHole(currentHole > 18 ? 18 : currentHole); 
@@ -418,8 +477,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('playerCCourseHandicap').textContent=`CH: ${roundData.players[2].courseHandicap}`; document.getElementById('playerDCourseHandicap').textContent=`CH: ${roundData.players[3].courseHandicap}`;
         hideSection('setupSection');showSection('scoreEntrySection');showSection('leaderboardSection');showSection('holeResultsSection');showSection('navigationSection');
         updateCurrentHoleDisplay();displayScoresForHole(isEditingMode?holeBeingEdited+1:currentHole);updateCumulativeScores();
-        const hrC=document.getElementById('holeResultsContainer');if(hrC)hrC.innerHTML='';
-        for(let i=0;i<18;i++){if(roundData.holes[i]&&roundData.holes[i].scores.some(s=>s!==null)){updateHoleByHoleResultsDisplay(i);}}
+        renderAllHoleResults();
         populateEditHoleSelector();
         if(currentHole>=19&&!isEditingMode){pAScrIn.disabled=true;pBScrIn.disabled=true;pCScrIn.disabled=true;pDScrIn.disabled=true;if(submitScoresButton){submitScoresButton.disabled=true;submitScoresButton.textContent="Round Finished";}}
         if(isEditingMode){if(submitScoresButton)submitScoresButton.textContent=`Confirm Edits for Hole ${holeBeingEdited+1}`;if(editHSel)editHSel.disabled=true;if(goEdBtn)goEdBtn.disabled=true;}
