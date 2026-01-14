@@ -368,6 +368,33 @@ function handleExcelImport(event) { // Renamed from importExcelSetupTemplate
     reader.readAsArrayBuffer(file);
 }
 
+function importRoundData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const importedState = JSON.parse(e.target.result);
+            if (importedState.roundData && importedState.currentHole) {
+                roundData = importedState.roundData;
+                currentHole = importedState.currentHole;
+                isRoundSetupComplete = importedState.isRoundSetupComplete || false;
+                saveStateToLocalStorage();
+                location.reload(); // Reload to reflect changes
+            } else {
+                displayNotification("Invalid JSON round data.", "error");
+            }
+        } catch (err) {
+            displayNotification("Error parsing JSON file.", "error");
+        }
+    };
+    reader.readAsText(file);
+}
+
+function exportRoundToExcel() {
+    displayNotification("Export to Excel feature coming soon!", "info");
+}
+
 
 // --- DOMContentLoaded ---
 document.addEventListener('DOMContentLoaded', () => {
@@ -407,7 +434,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const editHSel=document.getElementById('editHoleSelector'),goEdBtn=document.getElementById('goToEditHoleButton');
     const strIdxCont=document.getElementById('strokeIndexInputsContainer');
 
-    if (strIdxCont) {for(let i=1;i<=18;i++){const d=document.createElement('div');d.classList.add('si-input-group');const l=document.createElement('label');l.setAttribute('for',`hole${i}SI`);l.textContent=`Hole ${i} SI:`;const inp=document.createElement('input');inp.setAttribute('type','number');inp.setAttribute('id',`hole${i}SI`);inp.setAttribute('name',`hole${i}SI`);inp.setAttribute('min','1');inp.setAttribute('max','18');d.appendChild(l);d.appendChild(inp);strIdxCont.appendChild(d);}}
+    if (strIdxCont) {
+        const fragment = document.createDocumentFragment();
+        for(let i=1;i<=18;i++){
+            const d=document.createElement('div');
+            d.classList.add('si-input-group');
+            const l=document.createElement('label');
+            l.setAttribute('for',`hole${i}SI`);
+            l.textContent=`Hole ${i} SI:`;
+            const inp=document.createElement('input');
+            inp.setAttribute('type','number');
+            inp.setAttribute('id',`hole${i}SI`);
+            inp.setAttribute('name',`hole${i}SI`);
+            inp.setAttribute('min','1');
+            inp.setAttribute('max','18');
+            d.appendChild(l);
+            d.appendChild(inp);
+            fragment.appendChild(d);
+        }
+        strIdxCont.appendChild(fragment);
+    }
 
     if (loadStateFromLocalStorage() && isRoundSetupComplete) {
         pANIn.value=roundData.players[0].name;pBNIn.value=roundData.players[1].name;pCNIn.value=roundData.players[2].name;pDNIn.value=roundData.players[3].name;
