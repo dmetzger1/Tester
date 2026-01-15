@@ -148,6 +148,14 @@ function updateHoleByHoleResultsDisplay(holeIndex) {
 function populateEditHoleSelector(){const sel=document.getElementById('editHoleSelector');if(!sel)return;sel.innerHTML='<option value="">Select Hole to Edit...</option>';const lim=(currentHole>18)?18:currentHole-1;for(let i=1;i<=lim;i++){if(roundData.holes[i-1]&&roundData.holes[i-1].scores.some(s=>s!==null)){const opt=document.createElement('option');opt.value=i;opt.textContent=`Hole ${i}`;sel.appendChild(opt);}}}
 
 // --- Export/Import/Template Functions ---
+function importRoundData(event) {
+    displayNotification("Import functionality not implemented yet.", "info");
+}
+
+function exportRoundToExcel() {
+    displayNotification("Excel export functionality not implemented yet.", "info");
+}
+
 function exportRoundData() { const stateToExport={roundData:roundData,currentHole:currentHole,isRoundSetupComplete:isRoundSetupComplete};const jsonString=JSON.stringify(stateToExport,null,2);const blob=new Blob([jsonString],{type:'application/json'});const now=new Date();const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;const timeStr=`${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}${String(now.getSeconds()).padStart(2,'0')}`;const filename=`golf_round_${dateStr}_${timeStr}.json`;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);displayNotification("Round data exported successfully!", "success"); }
 function downloadSetupTemplate() { const template={roundData:{players:[{name:"",handicapIndex:null,courseHandicap:0},{name:"",handicapIndex:null,courseHandicap:0},{name:"",handicapIndex:null,courseHandicap:0},{name:"",handicapIndex:null,courseHandicap:0}],course:{name:"",teeName:"",slopeRating:null,courseRating:null,par:null,strokeIndexes:Array(18).fill(null)},holes:Array(18).fill(null).map(()=>({scores:[null,null,null,null],strokesReceived:[null,null,null,null],netScores:[null,null,null,null],points:{individual:[0,0,0,0],team:0}})),team1TotalScore:0,team2TotalScore:0},currentHole:1,isRoundSetupComplete:false};const jsonString=JSON.stringify(template,null,2);const blob=new Blob([jsonString],{type:'application/json'});const filename="golf_setup_template.json";const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);displayNotification("Setup template downloaded.", "success"); }
 function downloadExcelSetupTemplate() {
@@ -407,7 +415,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const editHSel=document.getElementById('editHoleSelector'),goEdBtn=document.getElementById('goToEditHoleButton');
     const strIdxCont=document.getElementById('strokeIndexInputsContainer');
 
-    if (strIdxCont) {for(let i=1;i<=18;i++){const d=document.createElement('div');d.classList.add('si-input-group');const l=document.createElement('label');l.setAttribute('for',`hole${i}SI`);l.textContent=`Hole ${i} SI:`;const inp=document.createElement('input');inp.setAttribute('type','number');inp.setAttribute('id',`hole${i}SI`);inp.setAttribute('name',`hole${i}SI`);inp.setAttribute('min','1');inp.setAttribute('max','18');d.appendChild(l);d.appendChild(inp);strIdxCont.appendChild(d);}}
+    // Optimization: Use DocumentFragment to batch DOM insertions
+    if (strIdxCont) {
+        const fragment = document.createDocumentFragment();
+        for(let i=1;i<=18;i++){
+            const d=document.createElement('div');
+            d.classList.add('si-input-group');
+            const l=document.createElement('label');
+            l.setAttribute('for',`hole${i}SI`);
+            l.textContent=`Hole ${i} SI:`;
+            const inp=document.createElement('input');
+            inp.setAttribute('type','number');
+            inp.setAttribute('id',`hole${i}SI`);
+            inp.setAttribute('name',`hole${i}SI`);
+            inp.setAttribute('min','1');
+            inp.setAttribute('max','18');
+            d.appendChild(l);
+            d.appendChild(inp);
+            fragment.appendChild(d);
+        }
+        strIdxCont.appendChild(fragment);
+    }
 
     if (loadStateFromLocalStorage() && isRoundSetupComplete) {
         pANIn.value=roundData.players[0].name;pBNIn.value=roundData.players[1].name;pCNIn.value=roundData.players[2].name;pDNIn.value=roundData.players[3].name;
