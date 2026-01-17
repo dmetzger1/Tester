@@ -392,11 +392,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const importExcelInput = document.getElementById('importExcelFile'); // Corrected ID
     
     if(exportBtn) exportBtn.addEventListener('click', exportRoundData);
-    if(importInput) importInput.addEventListener('change', importRoundData); // JSON import
+    // if(importInput) importInput.addEventListener('change', importRoundData); // JSON import - undefined
     if(downloadTemplateBtn) downloadTemplateBtn.addEventListener('click', downloadSetupTemplate); 
     if(downloadExcelTemplateBtn) downloadExcelTemplateBtn.addEventListener('click', downloadExcelSetupTemplate); 
     if(importExcelInput) importExcelInput.addEventListener('change', handleExcelImport); // Excel import
-    if(exportRoundExcelBtn) exportRoundExcelBtn.addEventListener('click', exportRoundToExcel); 
+    // if(exportRoundExcelBtn) exportRoundExcelBtn.addEventListener('click', exportRoundToExcel); // undefined
 
     const pANIn=document.getElementById('playerAName'),pBNIn=document.getElementById('playerBName'),pCNIn=document.getElementById('playerCName'),pDNIn=document.getElementById('playerDName');
     const pAIdxIn=document.getElementById('playerAIndex'),pBIdxIn=document.getElementById('playerBIndex'),pCIdxIn=document.getElementById('playerCIndex'),pDIdxIn=document.getElementById('playerDIndex');
@@ -407,7 +407,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const editHSel=document.getElementById('editHoleSelector'),goEdBtn=document.getElementById('goToEditHoleButton');
     const strIdxCont=document.getElementById('strokeIndexInputsContainer');
 
-    if (strIdxCont) {for(let i=1;i<=18;i++){const d=document.createElement('div');d.classList.add('si-input-group');const l=document.createElement('label');l.setAttribute('for',`hole${i}SI`);l.textContent=`Hole ${i} SI:`;const inp=document.createElement('input');inp.setAttribute('type','number');inp.setAttribute('id',`hole${i}SI`);inp.setAttribute('name',`hole${i}SI`);inp.setAttribute('min','1');inp.setAttribute('max','18');d.appendChild(l);d.appendChild(inp);strIdxCont.appendChild(d);}}
+    // Optimization: Use DocumentFragment to batch DOM insertions
+    if (strIdxCont) {
+        const frag = document.createDocumentFragment();
+        for(let i=1;i<=18;i++){
+            const d=document.createElement('div');
+            d.classList.add('si-input-group');
+            const l=document.createElement('label');
+            l.setAttribute('for',`hole${i}SI`);
+            l.textContent=`Hole ${i} SI:`;
+            const inp=document.createElement('input');
+            inp.setAttribute('type','number');
+            inp.setAttribute('id',`hole${i}SI`);
+            inp.setAttribute('name',`hole${i}SI`);
+            inp.setAttribute('min','1');
+            inp.setAttribute('max','18');
+            d.appendChild(l);
+            d.appendChild(inp);
+            frag.appendChild(d);
+        }
+        strIdxCont.appendChild(frag);
+    }
 
     if (loadStateFromLocalStorage() && isRoundSetupComplete) {
         pANIn.value=roundData.players[0].name;pBNIn.value=roundData.players[1].name;pCNIn.value=roundData.players[2].name;pDNIn.value=roundData.players[3].name;
