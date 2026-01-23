@@ -1,0 +1,3 @@
+## 2024-05-23 - Broken Event Listeners Prevented Execution
+**Learning:** The codebase contained event listeners for undefined functions (`importRoundData`, `exportRoundToExcel`) without defensive checks. This caused `ReferenceError` during `DOMContentLoaded`, halting subsequent script execution including the DOM generation logic I was trying to optimize.
+**Action:** Always verify the application runs *before* applying optimizations. Defensive programming (checking function existence) is crucial when working with legacy or incomplete codebases to ensure execution flow reaches your optimized code.
