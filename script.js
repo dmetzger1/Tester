@@ -145,7 +145,31 @@ function updateHoleByHoleResultsDisplay(holeIndex) {
     resultsHTML += `<li>${describeTeamResult(holeData.points.team)} (Team Better Ball)</li></ul>`;
     div.innerHTML = resultsHTML;
 }
-function populateEditHoleSelector(){const sel=document.getElementById('editHoleSelector');if(!sel)return;sel.innerHTML='<option value="">Select Hole to Edit...</option>';const lim=(currentHole>18)?18:currentHole-1;for(let i=1;i<=lim;i++){if(roundData.holes[i-1]&&roundData.holes[i-1].scores.some(s=>s!==null)){const opt=document.createElement('option');opt.value=i;opt.textContent=`Hole ${i}`;sel.appendChild(opt);}}}
+function populateEditHoleSelector() {
+    const sel = document.getElementById('editHoleSelector');
+    if (!sel) return;
+
+    // Optimization: Use DocumentFragment to batch DOM updates
+    const fragment = document.createDocumentFragment();
+
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = "";
+    defaultOpt.textContent = "Select Hole to Edit...";
+    fragment.appendChild(defaultOpt);
+
+    const lim = (currentHole > 18) ? 18 : currentHole - 1;
+    for (let i = 1; i <= lim; i++) {
+        if (roundData.holes[i - 1] && roundData.holes[i - 1].scores.some(s => s !== null)) {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = `Hole ${i}`;
+            fragment.appendChild(opt);
+        }
+    }
+
+    sel.innerHTML = '';
+    sel.appendChild(fragment);
+}
 
 // --- Export/Import/Template Functions ---
 function exportRoundData() { const stateToExport={roundData:roundData,currentHole:currentHole,isRoundSetupComplete:isRoundSetupComplete};const jsonString=JSON.stringify(stateToExport,null,2);const blob=new Blob([jsonString],{type:'application/json'});const now=new Date();const dateStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;const timeStr=`${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}${String(now.getSeconds()).padStart(2,'0')}`;const filename=`golf_round_${dateStr}_${timeStr}.json`;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);displayNotification("Round data exported successfully!", "success"); }
@@ -392,11 +416,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const importExcelInput = document.getElementById('importExcelFile'); // Corrected ID
     
     if(exportBtn) exportBtn.addEventListener('click', exportRoundData);
-    if(importInput) importInput.addEventListener('change', importRoundData); // JSON import
+    if(importInput && typeof importRoundData !== 'undefined') importInput.addEventListener('change', importRoundData); // JSON import
     if(downloadTemplateBtn) downloadTemplateBtn.addEventListener('click', downloadSetupTemplate); 
     if(downloadExcelTemplateBtn) downloadExcelTemplateBtn.addEventListener('click', downloadExcelSetupTemplate); 
     if(importExcelInput) importExcelInput.addEventListener('change', handleExcelImport); // Excel import
-    if(exportRoundExcelBtn) exportRoundExcelBtn.addEventListener('click', exportRoundToExcel); 
+    if(exportRoundExcelBtn && typeof exportRoundToExcel !== 'undefined') exportRoundExcelBtn.addEventListener('click', exportRoundToExcel);
 
     const pANIn=document.getElementById('playerAName'),pBNIn=document.getElementById('playerBName'),pCNIn=document.getElementById('playerCName'),pDNIn=document.getElementById('playerDName');
     const pAIdxIn=document.getElementById('playerAIndex'),pBIdxIn=document.getElementById('playerBIndex'),pCIdxIn=document.getElementById('playerCIndex'),pDIdxIn=document.getElementById('playerDIndex');
